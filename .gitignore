@@ -27,6 +27,8 @@
 # special directories
 doc/html/
 exe/
+references/
+utils/
 wiki/
 
 # special files
