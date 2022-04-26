@@ -829,6 +829,8 @@ contains
       call riemann_problem_ss4_initial_state(initial_state=initial_state)
    case('SS5')
       call riemann_problem_ss5_initial_state(initial_state=initial_state)
+   case('bryson')
+      call riemann_problem_bryson_initial_state(initial_state=initial_state)
    endselect
    call domain%initialize(Ni=Ni, Dx=Dx,                                         &
                           BC_L=BC_L, BC_R=BC_R,                                 &
@@ -853,7 +855,7 @@ contains
                                 "foreseer_test_shock_tube --tserie"])
 
    call cli%add(switch='--p', help='Riemann problem', required=.false., act='store', def='sod', &
-                choices='all,sod,lax,shu-osher,123,woodward-colella,SS1,SS2,SS3,SS4,SS5')
+                choices='all,sod,lax,shu-osher,123,woodward-colella,SS1,SS2,SS3,SS4,SS5,bryson')
    call cli%add(switch='--riemann', help='Riemann Problem solver', required=.false., act='store', def='all', &
                 choices='all,exact,hllc,llf,pvl,roe')
    call cli%add(switch='--Ni', help='Number finite volumes used', required=.false., act='store', def='100')
@@ -901,7 +903,8 @@ contains
                           'SS2             ', &
                           'SS3             ', &
                           'SS4             ', &
-                          'SS5             ']
+                          'SS5             ', &
+                          'bryson          ']
    else
       riemann_problems = [trim(adjustl(riemann_problem))]
    endif
@@ -1116,6 +1119,26 @@ contains
       initial_state(i)%pressure = 0.1_R_P
    enddo
    endsubroutine riemann_problem_ss5_initial_state
+
+   subroutine riemann_problem_bryson_initial_state(initial_state)
+   type(primitive_compressible), intent(inout) :: initial_state(1:) !< Initial state of primitive variables.
+   integer(I4P)                                :: i                 !< Space counter.
+
+   BC_L = 'TRA'
+   BC_R = 'TRA'
+   do i=1, Ni / 2
+      x(i) = Dx * i - 0.5_R_P * Dx
+      initial_state(i)%density  = 5.1432014_R_P
+      initial_state(i)%velocity = 2.0451067615658363_R_P
+      initial_state(i)%pressure = 9.045450_R_P
+   enddo
+   do i=Ni / 2 + 1, Ni
+      x(i) = Dx * i - 0.5_R_P * Dx
+      initial_state(i)%density  = 1.4_R_P
+      initial_state(i)%velocity = 0._R_P
+      initial_state(i)%pressure = 1._R_P
+   enddo
+   endsubroutine riemann_problem_bryson_initial_state
 
    subroutine save_time_serie(t, filename, finish)
    !< Save time-serie results.
